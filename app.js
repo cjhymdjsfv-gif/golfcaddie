@@ -95,14 +95,16 @@ function greenHtml(h) {
 function rPlay() {
   const h = hole(), el = $('#play');
   if (!h) { el.innerHTML = '<div class="panel"><p class="dim">Ingen bana laddad. Importera en banguide under Mer.</p></div>'; return; }
+  const mapHtml = () => !me ? '<div class="panel"><p>Väntar på GPS… Tillåt platsåtkomst.</p></div>' : `<div class="panel"><div class="lbl">HÅLET ÄR INTE KARTLAGT</div><p class="dim">Banan har par men inga koordinater än. Gå till tee och markera, sedan till mitten av green och markera. Det räcker en gång, sedan sparas det.</p><button class="${h.tee ? 'on' : ''}" data-act="mt" style="width:100%">${h.tee ? '✓ Tee markerad (markera om)' : 'Markera tee här'}</button><button class="pri" data-act="mg" style="margin-top:8px" ${h.tee ? '' : 'disabled'}>Markera mitten av green här</button></div>`;
   let html = `<div class="top"><button data-act="prev" aria-label="Föregående hål">◀</button><div><b>HÅL ${h.number}</b><small>PAR ${h.par}</small></div><button data-act="next" aria-label="Nästa hål">▶</button></div>`;
+  if (!h.tee || !h.green) { el.innerHTML = html + mapHtml(); return; }
   if (!me) html += `<div class="panel"><p>Väntar på GPS… Tillåt platsåtkomst i webbläsaren.</p><button class="pri" data-act="demo">Starta demoläge</button></div>`;
   else {
     const g = h.green, dF = dist(me, g.front), dC = dist(me, g.center), dB = dist(me, g.back);
-    const dz = g.ele - playerEle(h, me), target = dC + dz;
+    const hasE = h.tee.ele != null && g.ele != null, dz = hasE ? g.ele - playerEle(h, me) : 0, target = dC + dz;
     html += `<div class="panel hud"><div class="lbl">MITTEN AV GREEN · METER</div><div class="big">${f0(dC)}</div>
       <div class="sub"><div>FRAM<b>${f0(dF)}</b></div><div>BAK<b>${f0(dB)}</b></div></div>
-      <div class="plays">${Math.abs(dz) >= 1 ? `${f0(Math.abs(dz))} m ${dz > 0 ? 'uppför' : 'nedför'} → spelas som ${f0(target)} m` : 'Ungefär plant'}</div></div>`;
+      <div class="plays">${!hasE ? 'Höjddata saknas' : Math.abs(dz) >= 1 ? `${f0(Math.abs(dz))} m ${dz > 0 ? 'uppför' : 'nedför'} → spelas som ${f0(target)} m` : 'Ungefär plant'}</div></div>`;
     const hz = (h.hazards || []).map(x => hazard(x, me, g.center)).filter(x => x.far > 0 && x.along > 0).sort((a, b) => a.near - b.near);
     const cl = bag(), best = cl.reduce((b, c) => Math.abs(c.avg - target) <= Math.abs(b.avg - target) ? c : b);
     const risky = hz.filter(x => x.side < 35 && x.near < dC + 15 && best.avg + best.sd >= x.near && best.avg - best.sd <= x.far);
@@ -114,7 +116,7 @@ function rPlay() {
       ${p ? `<p class="dim">Pågående slag: ${f0(dist(p, me))} m från utslaget. <button data-act="undo" style="min-height:32px;padding:2px 10px">Ångra</button></p>` : ''}</div>
       <h2>HINDER</h2><div class="panel"><ul>${hz.map(x => `<li><span style="color:${HZ[x.type]?.[1]}">${x.name || HZ[x.type]?.[0]}</span><span>${f0(x.near)}–${f0(x.far)} m</span></li>`).join('') || '<li class="dim">Inga hinder registrerade</li>'}</ul></div>`;
   }
-  html += `<h2>HÅLKARTA</h2><div class="panel"><svg class="v" id="map" role="img" aria-label="Hålkarta"></svg><div class="dim" id="mapnote"></div></div><h2>GREEN</h2><div class="panel">${greenHtml(h)}</div>`;
+  html += `<h2>HÅLKARTA</h2><div class="panel"><svg class="v" id="map" role="img" aria-label="Hålkarta"></svg><div class="dim" id="mapnote"></div></div><h2>GREEN</h2><div class="panel">${greenHtml(h)}</div>${h.mapped ? '<button data-act="remap" style="width:100%">Kartlägg hålet på nytt</button>' : ''}`;
   el.innerHTML = html; drawMap(h);
 }
 
@@ -199,7 +201,12 @@ document.addEventListener('click', e => {
   const a = d.act, x = S.round && sc(S.hole);
   if (a === 'prev') return setHole(S.hole - 1);
   if (a === 'next') return setHole(S.hole + 1);
-  if (a === 'demo') { demo = true; me = { ...hole().tee, acc: 0 }; }
+  if (a === 'demo') { const t = hole()?.tee || course()?.holes.find(q => q.tee)?.tee; if (!t) return; demo = true; me = { lat: t.lat, lng: t.lng, acc: 0 }; }
+  if (a === 'mt' && me) { const q = hole(); q.tee = { lat: me.lat, lng: me.lng }; q.mapped = true; }
+  if (a === 'mg' && me) { const q = hole(); if (!q.tee) return; const [ex, ey] = xy(me, q.tee), L = Math.hypot(ex, ey) || 1, ux = ex / L, uy = ey / L;
+    const off = k => ({ lat: me.lat + k * uy / 110540, lng: me.lng + k * ux / (111320 * Math.cos(me.lat * rad)) });
+    q.green = { center: { lat: me.lat, lng: me.lng }, front: off(-8), back: off(8), slope: [] }; q.mapped = true; }
+  if (a === 'remap') { const q = hole(); delete q.tee; delete q.green; }
   if (a === 'shot' && me) { if (S.pending) finishShot(); else { S.pending = { c: S.club, lat: me.lat, lng: me.lng, h: S.hole }; if (x) x.s++; } }
   if (a === 'undo') { if (x && x.s > 0) x.s--; S.pending = null; }
   if (a === 'startround') startRound();
@@ -218,7 +225,7 @@ document.addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset.bag !== undefined) { S.bag[t.dataset.bag][t.dataset.k] = t.dataset.k === 'on' ? t.checked : +t.value; save(); render(); }
   if (t.id === 'course') { S.course = t.value; S.hole = 1; save(); render(); }
-  if (t.id === 'demo') { demo = t.checked; if (demo && hole()) me = { ...hole().tee, acc: 0 }; else me = null; render(); }
+  if (t.id === 'demo') { const q = hole()?.tee || course()?.holes.find(x => x.tee)?.tee; demo = t.checked && !!q; me = demo ? { lat: q.lat, lng: q.lng, acc: 0 } : null; render(); }
   if (t.id === 'file') try {
     const c = JSON.parse(await t.files[0].text());
     if (!c.name || !Array.isArray(c.holes) || !c.holes.every(h => h.tee && h.green?.center && h.green.front && h.green.back)) throw Error('Saknar name, holes, tee eller green (front/center/back)');
@@ -234,14 +241,13 @@ navigator.serviceWorker?.register('sw.js').catch(() => { });
 navigator.geolocation?.watchPosition(p => {
   if (demo) return;
   me = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
-  const t = course()?.holes.find(h => h.number !== S.hole && dist(me, h.tee) < 30); if (t && !S.pending) S.hole = t.number;
+  const t = course()?.holes.find(h => h.number !== S.hole && h.tee && dist(me, h.tee) < 30); if (t && !S.pending) S.hole = t.number;
   render();
 }, () => render(), { enableHighAccuracy: true, maximumAge: 1000 });
 
 (async () => {
   wake();
-  if (!Object.keys(S.courses).length) {
-    try { const c = await (await fetch('data/demobana.json')).json(); S.courses[c.name] = c; S.course = c.name; save(); } catch { }
-  }
+  for (const f of ['demobana', 'lindodal']) try { const c = await (await fetch(`data/${f}.json`)).json(); if (!S.courses[c.name]) { S.courses[c.name] = c; S.course ??= c.name; save(); } } catch { }
+  S.course ??= Object.keys(S.courses)[0];
   render();
 })();

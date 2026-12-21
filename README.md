@@ -64,6 +64,10 @@ Importera via **Data → Importera banguide**. Se `data/demobana.json` för ett 
 
 Tips: banpunkter kan ritas på geojson.io eller tas ur OpenStreetMap och konverteras till formatet ovan. Höjder kan hämtas från Lantmäteriets höjddata.
 
+## Banor utan koordinater (Lindö Dal)
+
+`data/lindodal.json` innehåller bara par och index per hål. Första gången du spelar ett hål markerar du tee och mitten av green med GPS (flik Spela). Då räknas fram och bak ut automatiskt och allt sparas i telefonen. Höjd och greenlutning saknas tills de läggs in i banguiden.
+
 ## Begränsningar
 
 GPS i mobil är oftast ±3–5 m. Det finns ingen vindhantering, ingen automatisk banhämtning från OpenStreetMap och ingen direkt GeoJSON-import. Det är naturliga nästa steg.

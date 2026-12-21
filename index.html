@@ -2,83 +2,81 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Smart Golfcaddie</title>
-<meta name="theme-color" content="#2f6b3a">
+<meta name="theme-color" content="#05090f">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--turf:#e4ebdd;--ink:#10261a;--green:#2f6b3a;--pin:#c8321f;--sand:#d8c48a;--water:#3a74a6;--line:#b9c7ae}
-@media(prefers-color-scheme:dark){:root{--turf:#14211a;--ink:#e6efe0;--green:#6fbf7e;--pin:#ff6b57;--line:#2e4336}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--turf);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:560px;margin-inline:auto;padding:12px 14px 60px}
-h2{font-size:15px;margin:22px 0 6px;font-weight:700}
-section{border-top:1px solid var(--line);padding-top:4px}
-button,select,input{font:inherit;color:inherit}
-button{border:1.5px solid var(--ink);background:none;border-radius:8px;padding:9px 12px;cursor:pointer}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
-button.main{background:var(--ink);color:var(--turf);width:100%;font-weight:700;font-size:18px;padding:14px;margin-top:8px}
-button.sel{background:var(--green);border-color:var(--green);color:#fff}
-.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.nums{display:flex;align-items:flex-end;gap:18px;margin:6px 0}
-.nums b{display:block;font-size:30px;line-height:1;font-weight:600;color:var(--ink);opacity:.75}
-.nums .mid b{font-size:76px;font-weight:800;opacity:1;letter-spacing:-2px}
-.nums small{opacity:.7}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{padding:6px 10px;font-size:14px}
-.rec{font-size:20px;font-weight:700}
-.warn{color:var(--pin);font-weight:600}
-.muted{opacity:.7;font-size:14px}
-ul{list-style:none;padding:0;margin:0}
-li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--line)}
-svg{width:100%;height:auto;display:block;background:color-mix(in srgb,var(--green) 14%,var(--turf));border-radius:8px}
-#map{max-height:380px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:4px 2px;text-align:left}
-td input[type=number]{width:60px}
+:root{--bg:#05090f;--panel:#0b131d;--line:#1b2c3d;--cyan:#3fe6ff;--amber:#ffb23f;--red:#ff5a5f;--ok:#4dffa6;--txt:#dff3fa;--dim:#7f9bab;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+ background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0,transparent,var(--bg) 75%);pointer-events:none}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font:12px var(--mono);letter-spacing:.08em;color:var(--dim)}
+#gps b{color:var(--ok)} #gps b.bad{color:var(--amber)} #gps b.off{color:var(--red)}
+main{position:relative;max-width:560px;margin:auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
+section[hidden]{display:none}
+h2{font:600 12px var(--mono);letter-spacing:.14em;color:var(--cyan);margin:20px 0 8px;text-transform:none}
+.panel{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px;position:relative}
+.hud{padding:18px 16px;text-align:center;background:linear-gradient(var(--cyan),var(--cyan)) top left/16px 2px no-repeat,linear-gradient(var(--cyan),var(--cyan)) top left/2px 16px no-repeat,linear-gradient(var(--cyan),var(--cyan)) bottom right/16px 2px no-repeat,linear-gradient(var(--cyan),var(--cyan)) bottom right/2px 16px no-repeat,var(--panel)}
+.lbl{font:11px var(--mono);letter-spacing:.14em;color:var(--dim)}
+.big{font:700 96px/1 var(--mono);color:var(--cyan);text-shadow:0 0 24px rgba(63,230,255,.45);letter-spacing:-3px}
+.sub{display:flex;justify-content:space-around;margin-top:10px;font:13px var(--mono);color:var(--dim)} .sub b{display:block;font-size:26px;color:var(--txt);font-weight:600}
+.plays{margin-top:8px;font:13px var(--mono);color:var(--amber)}
+button{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer;min-height:44px}
+button:active{transform:scale(.97);border-color:var(--cyan)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button.pri{background:var(--cyan);color:#001318;border-color:var(--cyan);font-weight:700;width:100%;font-size:18px;min-height:56px;letter-spacing:.04em}
+button.on,.chip.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(63,230,255,.25) inset}
+button.dng{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,var(--line))}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;text-align:center} .top b{font:700 20px var(--mono);letter-spacing:.06em;display:block} .top small{color:var(--dim);font:12px var(--mono)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none} .chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:6px 12px;font:14px var(--mono)}
+.recn{font:700 30px var(--mono);color:var(--txt)} .dim{color:var(--dim);font-size:14px} .warn{color:var(--amber);font-size:14px;margin-top:4px}
+ul{list-style:none;margin:0;padding:0} li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font:14px var(--mono)} li:last-child{border:0}
+svg.v{width:100%;height:auto;display:block;border-radius:4px;background:#07101a}
+.zoom{position:relative;cursor:zoom-in;margin-bottom:8px} .zoom img{width:100%;border-radius:4px;display:block;border:1px solid var(--line)} .zoom i{position:absolute;right:8px;bottom:8px;font:11px var(--mono);background:var(--bg);padding:2px 8px;border-radius:10px;color:var(--cyan);font-style:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.kpi b{display:block;font:700 28px var(--mono);color:var(--cyan)} .kpi span{font:11px var(--mono);color:var(--dim);letter-spacing:.08em}
+.ctr{display:flex;align-items:center;justify-content:space-between;margin:10px 0} .ctr span{font:13px var(--mono);color:var(--dim);letter-spacing:.1em}
+.ctr div{display:flex;align-items:center;gap:16px} .ctr b{font:700 40px var(--mono);min-width:56px;text-align:center} .ctr button{width:60px;font-size:26px}
+.res{text-align:center;font:700 18px var(--mono);color:var(--ok);min-height:24px}
+table{width:100%;border-collapse:collapse;font:14px var(--mono)} th{color:var(--dim);font-weight:400;font-size:11px;letter-spacing:.1em;text-align:left} td,th{padding:6px 2px;border-bottom:1px solid var(--line)} td:not(:first-child),th:not(:first-child){text-align:right}
+td input[type=number]{width:62px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 10px} .bar i{display:block;height:100%;background:var(--cyan)}
+.brow{display:flex;justify-content:space-between;font:13px var(--mono)}
+select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%;font:inherit}
+details{border-bottom:1px solid var(--line);padding:8px 0} summary{display:flex;justify-content:space-between;cursor:pointer;font:15px var(--mono)}
+.row{display:flex;gap:8px;flex-wrap:wrap} .row>*{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:center;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font:11px var(--mono);letter-spacing:.06em;color:var(--dim);padding:6px 2px;box-shadow:none}
+nav button span{font-size:20px;line-height:1} nav button.on{color:var(--cyan);box-shadow:none;text-shadow:0 0 10px rgba(63,230,255,.6)}
+#lb{position:fixed;inset:0;z-index:20;background:rgba(2,5,9,.96);display:flex;flex-direction:column}
+#lb[hidden]{display:none} .lbb{display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px} .lbb button{flex:1}
+.lbs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px 24px} #lbc img,#lbc svg{width:100%;height:auto;display:block}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .08s,border-color .15s}}
 </style>
 </head>
 <body>
-<div class="row">
-  <select id="course" aria-label="Bana"></select>
-  <label class="muted"><input type="checkbox" id="demo"> Demoläge</label>
+<header><span id="ttl">CADDIE</span><span id="gps"></span></header>
+<main>
+  <section id="play"></section>
+  <section id="score" hidden></section>
+  <section id="stats" hidden></section>
+  <section id="rounds" hidden></section>
+  <section id="more" hidden></section>
+</main>
+<nav>
+  <button data-tab="play"><span>◎</span>Spela</button>
+  <button data-tab="score"><span>▦</span>Score</button>
+  <button data-tab="stats"><span>◭</span>Statistik</button>
+  <button data-tab="rounds"><span>↺</span>Rundor</button>
+  <button data-tab="more"><span>⚙</span>Mer</button>
+</nav>
+<div id="lb" hidden>
+  <div class="lbb"><button data-act="zo">−</button><button data-act="zi">+</button><button data-act="lbx">Stäng</button></div>
+  <div class="lbs"><div id="lbc"></div></div>
 </div>
-<div class="row" style="margin-top:10px">
-  <button data-act="prev" aria-label="Föregående hål">◀</button>
-  <strong id="hole"></strong>
-  <button data-act="next" aria-label="Nästa hål">▶</button>
-</div>
-
-<div class="nums" id="nums"></div>
-<div id="plays" class="muted"></div>
-
-<section><h2>Klubbval</h2>
-  <div id="rec"></div>
-  <div class="chips" id="clubs" style="margin-top:10px"></div>
-  <button class="main" data-act="shot" id="shot"></button>
-  <div id="pend" class="muted" style="margin-top:6px"></div>
-</section>
-
-<section><h2>Hålet</h2>
-  <svg id="map" role="img" aria-label="Hålkarta"></svg>
-  <div class="muted" id="mapnote"></div>
-  <ul id="hz" style="margin-top:8px"></ul>
-</section>
-
-<section><h2>Green</h2>
-  <div id="green"></div>
-</section>
-
-<section><h2>Min bag</h2>
-  <div id="bag"></div>
-</section>
-
-<section><h2>Data</h2>
-  <div class="row">
-    <label><button onclick="this.nextElementSibling.click()">Importera banguide (JSON)</button><input type="file" id="file" accept=".json,application/json" hidden></label>
-    <button data-act="export">Exportera slag</button>
-    <button data-act="reset">Rensa slag</button>
-  </div>
-  <p class="muted" id="status"></p>
-</section>
 <script type="module" src="app.js"></script>
 </body>
 </html>

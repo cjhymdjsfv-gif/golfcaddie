@@ -8,6 +8,9 @@ En mobilvänlig golfcaddie som körs direkt i webbläsaren (inga beroenden, inge
 - Snittavstånd per klubba byggs upp av dina egna slag (extremvärden filtreras bort) och används för klubbförslag och varning om att spridningen kan hamna i ett hinder
 - Greenlutning visas som pilar och text (medlut, uppför, bryter vänster/höger) sett från din position
 - Importera egna banguider som JSON
+- Score, statistik och rundhistorik i flikar längst ner
+- Greenbild från banguiden som går att förstora
+- Fungerar offline efter första besöket och håller skärmen tänd
 - Demoläge med fiktiv bana, så du kan testa hemma
 
 ## Lägg på GitHub och kör på mobilen
@@ -55,6 +58,7 @@ Importera via **Data → Importera banguide**. Se `data/demobana.json` för ett 
 ```
 
 - `ele` är höjd över havet i meter. `profile` är valfri: `[meter från tee, höjd]`. Utan den räknas höjden linjärt mellan tee och green.
+- `green.image` är valfri: en bildadress eller en inbäddad bild (`data:image/...`) på greenen som visas och kan förstoras.
 - `slope.fall` är kompassriktningen (0–360°) som bollen rullar mot, `pct` är lutningen i procent. Lägg gärna flera punkter per green.
 - `type` för hinder: `bunker`, `water`, `ob`, `trees`. Hinder är polygoner med `[lat, lng]`-punkter.
 
@@ -62,4 +66,4 @@ Tips: banpunkter kan ritas på geojson.io eller tas ur OpenStreetMap och konvert
 
 ## Begränsningar
 
-GPS i mobil är oftast ±3–5 m. Det finns ingen vindhantering, ingen offlinecache (service worker) och ingen direkt GeoJSON-import. Det är naturliga nästa steg.
+GPS i mobil är oftast ±3–5 m. Det finns ingen vindhantering, ingen automatisk banhämtning från OpenStreetMap och ingen direkt GeoJSON-import. Det är naturliga nästa steg.
